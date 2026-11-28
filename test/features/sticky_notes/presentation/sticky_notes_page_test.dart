@@ -2,6 +2,7 @@ import 'package:daymark/core/theme/app_styles.dart';
 import 'package:daymark/core/theme/app_theme.dart';
 import 'package:daymark/core/theme/theme_presets.dart';
 import 'package:daymark/core/theme/ui_style.dart';
+import 'package:daymark/features/sticky_notes/widgets/note_editor.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -81,6 +82,35 @@ Future<void> _openEditor(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('Classic note editor follows the selected palette', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final backgrounds = <Color?>{};
+    for (final palette in [AppPalette.vanilla, AppPalette.sky]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(style: AppStyle.soft, palette: palette),
+          home: Scaffold(
+            body: NoteEditor(
+              titleController: controller,
+              subtitleController: controller,
+              controller: controller,
+              format: NoteFormat.text,
+              editing: false,
+              onSubmit: null,
+              onDrawingChanged: null,
+              onFormatChanged: null,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      backgrounds.add(tester.widget<Card>(find.byType(Card)).color);
+    }
+    expect(backgrounds, hasLength(2));
+  });
   testWidgets('creates a checklist and keeps its marks when reopened', (
     tester,
   ) async {

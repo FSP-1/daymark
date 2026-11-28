@@ -31,7 +31,10 @@ flowchart TD
     Completion -. "Updates linked goals" .-> GoalProgress
     Completion -. "Appears on its date" .-> Day
     History -. "Sessions appear on their dates" .-> Day
+    Settings --> Appearance["Choose interface style and color palette"]
     Settings --> Nav["Choose and reorder up to four bottom-bar shortcuts"]
+    Settings --> FocusSettings["Configure Focus sessions and breaks"]
+    Settings --> Language["Choose Spanish or English"]
     Nav -. "Home stays first" .-> Home
 ```
 
@@ -55,13 +58,13 @@ explicitly outside the approved scope at this stage.
 
 ## Current functionality
 
-Daymark provides local sticky notes, Daily recurring activities, a private
-Personal Journal, and a Calendar for browsing dated notes and journal entries.
+Daymark brings together notes and lists, recurring Daily activities, a private
+Journal, Calendar, Goals, and Focus.
 
 ### Sticky Notes
 
 - Use plain text, a checklist with saved check marks, or a numbered list.
-
+- Note cards and the Classic editor use a soft tint of the current palette.
 - Create notes containing at least one non-whitespace character.
 - Optionally add a title and subtitle; every note records its localized creation date.
 - View saved notes and an explicit empty state.
@@ -72,19 +75,6 @@ Personal Journal, and a Calendar for browsing dated notes and journal entries.
 - Notes with drawings show a localized drawing icon instead of a drawing preview.
 - Create or edit a freehand drawing in a separate dialog. Saving the drawing shows
   a preview in the note editor, and saving the note persists drawing changes locally.
-- Home always provides access to Notes, Calendar, Daily, Journal, and Goals.
-  Use Settings → Navigation to choose and reorder up to four bottom-bar
-  shortcuts. Settings and icon help are available in each feature's top bar.
-- Use Home as the feature launcher with a responsive two-column grid.
-- Change the application language between Spanish and English from Settings.
-- Store Spanish and English interface strings in local JSON assets.
-- Choose one of three appearance styles (Soft, Playful, or Minimal).
-- Choose one of six color palettes (Vanilla, Sage, Rose, Sky, Lavender, or Peach).
-- Apply appearance changes immediately across the application.
-- Restore appearance preferences after restarting the app while offline.
-- Show a branded Flutter loading screen during startup and use the Daymark symbol
-  for the in-app loading composition; the Android launcher uses the separate icon
-  asset and adaptive background resources.
 - Keep notes available after closing and reopening the app.
 - Create and view notes without an Internet connection.
 - Show validation and persistence error feedback without reporting false success.
@@ -180,44 +170,34 @@ See the [Goals and customizable navigation specification](specs/008-goals/spec.m
 
 See the [Focus specification](specs/009-focus/spec.md).
 
-## Localization and settings
+## Settings
 
-The current language selector is intentionally limited to Spanish and English.
-Translations live in [assets/i18n/es.json](assets/i18n/es.json) and
-[assets/i18n/en.json](assets/i18n/en.json), and are loaded locally through
-`AppLocalizations`. Flutter's Material, Widgets, and Cupertino localization
-delegates are also configured so date pickers and platform controls follow the
-selected locale.
+Open Settings from the gear in any feature. The screen has four sections.
 
-The selected language currently applies for the active application session. A
-future approved feature may persist this preference locally; no remote service is
-used for language selection.
+- **Appearance** offers Classic and Retro previews, six color palettes, and a
+  reset button. Classic also offers Soft, Playful, and Minimal visual styles.
+- **Navigation** lets you choose and reorder up to four bottom-bar shortcuts.
+  Home is always available and opens every feature.
+- **Focus** opens timer settings for session and break lengths, cycles, and
+  completion alerts.
+- **Language** switches the active session between Spanish and English. Local
+  [Spanish](assets/i18n/es.json) and [English](assets/i18n/en.json) translations
+  also drive localized dates and controls.
 
 ## Appearance customization
 
-Feature 002 centralizes visual customization under [lib/core/theme/](lib/core/theme/):
+Choose Vanilla, Sage, Rose, Sky, Lavender, or Peach with either interface style.
+ThemeViewModel restores appearance preferences from Drift at startup. The
+defaults are Classic, Soft, and Vanilla.
 
-- `app_styles.dart` defines the three component-treatment styles.
-- `theme_presets.dart` defines the six semantic color palettes.
-- `app_theme.dart` composes any style/palette combination into `ThemeData`.
+Classic uses a two-column Home grid and keeps its visual style preference when
+switching to Retro. Retro uses the bundled Press Start 2P font and Pixelarticons.
+It shows an arcade menu on Home, framed panels in the note editor and Daily,
+square calendar cells and date selections, and block meters in Daily and Focus.
+Drawing in Retro uses a 48 × 48 grid. Saved pixel strokes retain their appearance
+when reopened in Classic.
 
-Appearance preferences are managed by `ThemeViewModel` and stored in a separate
-Drift `AppPreferences` table. The existing `Notes` table and note serialization
-are unchanged. Preferences load before the main shell is rendered, so the app
-does not show the default theme while saved values are being restored. Missing
-or invalid values fall back to Soft + Vanilla.
-
-Settings provides one compact UI Style dropdown, a localized description of the
-selected style, selected-state indicators, a reset action, and responsive palette
-swatches. Typography is centralized in the style
-tokens: Soft uses warm serif headings, Playful uses the Android generic `cursive`
-family with a sans-serif fallback, and Minimal uses a neutral sans-serif
-hierarchy. No font dependency or unverified font asset is included; Comic Sans MS
-is not assumed to be installed on Android.
-
-Home feature cards use compact natural content flow: the icon and navigation
-affordance share the top row, titles and descriptions follow without an expanding
-spacer, and each icon has a subtle theme-derived rounded background.
+See the [UI Styles specification](specs/006-ui-styles/spec.md).
 
 ## Development checks
 

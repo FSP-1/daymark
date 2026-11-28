@@ -382,6 +382,8 @@ class AppLocalizations {
     },
     'settings': {
       'title': 'Ajustes',
+      'appearanceTitle': 'Apariencia',
+      'navigationAction': 'Personalizar la barra inferior',
       'languageDescription': 'Elige el idioma que prefieras para Daymark.',
       'uiStyleTitle': 'Estilo de interfaz',
       'uiStyleDescription': 'Elige un estilo de letra e interfaz. Todos combinan con cualquier paleta.',

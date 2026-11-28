@@ -10,13 +10,6 @@ import '../../../core/localization/app_localizations.dart';
 import '../domain/sticky_note.dart';
 import 'sticky_notes_view_model.dart';
 
-const _noteColors = [
-  Color(0xfffff1a8),
-  Color(0xffdff0d8),
-  Color(0xffffdce5),
-  Color(0xffdcecff),
-];
-
 class StickyNotesPage extends StatefulWidget {
   const StickyNotesPage({this.showAppBar = true, super.key});
 
@@ -210,7 +203,10 @@ class _NoteCard extends StatelessWidget {
     final title = note.title?.trim();
     final subtitle = note.subtitle?.trim();
     return Card(
-      color: _noteColors[(note.id ?? 0) % _noteColors.length],
+      color: Color.alphaBlend(
+        Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
+        Theme.of(context).colorScheme.surface,
+      ),
       child: InkWell(
         onTap: () => _openReading(context),
         child: Padding(

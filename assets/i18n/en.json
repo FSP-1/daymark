@@ -363,6 +363,8 @@
   "settings": {
     "title": "Settings",
     "languageTitle": "App language",
+    "appearanceTitle": "Appearance",
+    "navigationAction": "Customize the bottom bar",
     "languageDescription": "Choose your preferred language for Daymark.",
     "uiStyleTitle": "Interface style",
     "uiStyleDescription": "Choose a lettering and interface style. Each works with every color palette.",

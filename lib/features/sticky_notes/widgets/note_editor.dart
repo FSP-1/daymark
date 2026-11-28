@@ -101,8 +101,12 @@ class NoteEditor extends StatelessWidget {
     if (retro) {
       return RetroPanel(key: const Key('retro-note-editor'), child: content);
     }
+    final colors = Theme.of(context).colorScheme;
     return Card(
-      color: const Color(0xfffff4a8),
+      color: Color.alphaBlend(
+        colors.primary.withValues(alpha: 0.18),
+        colors.surface,
+      ),
       elevation: 4,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(

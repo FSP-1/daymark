@@ -110,8 +110,10 @@ class _HomeShellState extends State<HomeShell> {
   void _openSettings(BuildContext routeContext) {
     Navigator.of(routeContext).push(
       MaterialPageRoute<void>(
-        builder: (_) => Scaffold(
-          appBar: AppBar(),
+        builder: (context) => Scaffold(
+          appBar: AppBar(
+            title: Text(AppLocalizations.of(context).settings('title')),
+          ),
           body: SettingsPage(
             locale: widget.locale,
             onLocaleChanged: widget.onLocaleChanged,

@@ -52,38 +52,11 @@ class SettingsPage extends StatelessWidget {
         key: const Key('settings-scroll'),
         padding: const EdgeInsets.all(24),
         children: [
-          Text(
-            strings.settings('title'),
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: 8),
-          Text(strings.settings('languageDescription')),
-          if (context.read<FocusViewModel?>() case final FocusViewModel focus)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.timer_outlined),
-              title: Text(strings.focus('settings')),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => FocusSettingsPage.open(context, focus),
-            ),
-          if (registry != null)
-            ListTile(
-              key: const Key('navigation-settings'),
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.space_dashboard_outlined),
-              title: Text(strings.navSettings('title')),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.push<void>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => NavigationSettingsPage(registry: registry!),
-                ),
-              ),
-            ),
-          const SizedBox(height: 24),
+          _SettingsHeading(strings.settings('appearanceTitle')),
+          const SizedBox(height: 16),
           Text(
             strings.settings('uiStyleTitle'),
-            style: Theme.of(context).textTheme.titleLarge,
+            style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
           Text(strings.settings('uiStyleDescription')),
@@ -93,7 +66,7 @@ class SettingsPage extends StatelessWidget {
           if (theme.uiStyle == UiStyle.classic) ...[
             Text(
               strings.settings('styleTitle'),
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<AppStyle>(
@@ -123,7 +96,7 @@ class SettingsPage extends StatelessWidget {
           ],
           Text(
             strings.settings('paletteTitle'),
-            style: Theme.of(context).textTheme.titleLarge,
+            style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -140,32 +113,73 @@ class SettingsPage extends StatelessWidget {
                 )
                 .toList(),
           ),
+          const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () => theme.reset(),
             icon: const Icon(Icons.restart_alt),
             label: Text(strings.settings('reset')),
           ),
-          const SizedBox(height: 24),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: DropdownButtonFormField<String>(
-                initialValue: locale.languageCode,
-                decoration: InputDecoration(labelText: strings.language),
-                items: [
-                  DropdownMenuItem(value: 'es', child: Text(strings.spanish)),
-                  DropdownMenuItem(value: 'en', child: Text(strings.english)),
-                ],
-                onChanged: (value) {
-                  if (value != null) onLocaleChanged(Locale(value));
-                },
+          const Divider(height: 40),
+          if (registry != null) ...[
+            _SettingsHeading(strings.navSettings('title')),
+            ListTile(
+              key: const Key('navigation-settings'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.space_dashboard_outlined),
+              title: Text(strings.settings('navigationAction')),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => NavigationSettingsPage(registry: registry!),
+                ),
               ),
             ),
+            const Divider(height: 40),
+          ],
+          if (context.read<FocusViewModel?>()
+              case final FocusViewModel focus) ...[
+            _SettingsHeading(strings.navigation('focus')),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.timer_outlined),
+              title: Text(strings.focus('settings')),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => FocusSettingsPage.open(context, focus),
+            ),
+            const Divider(height: 40),
+          ],
+          _SettingsHeading(strings.language),
+          const SizedBox(height: 8),
+          Text(strings.settings('languageDescription')),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            key: ValueKey(locale.languageCode),
+            initialValue: locale.languageCode,
+            items: [
+              DropdownMenuItem(value: 'es', child: Text(strings.spanish)),
+              DropdownMenuItem(value: 'en', child: Text(strings.english)),
+            ],
+            onChanged: (value) {
+              if (value != null) onLocaleChanged(Locale(value));
+            },
           ),
         ],
       ),
     );
   }
+}
+
+class _SettingsHeading extends StatelessWidget {
+  const _SettingsHeading(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Text(label, style: Theme.of(context).textTheme.titleLarge),
+  );
 }
 
 class _PaletteOption extends StatelessWidget {

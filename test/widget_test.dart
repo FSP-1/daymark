@@ -148,6 +148,8 @@ void main() {
     await tester.tap(settings);
     await tester.pumpAndSettle();
 
+    expect(find.text('Ajustes'), findsWidgets);
+    expect(find.text('Apariencia'), findsOneWidget);
     expect(find.text('Estilo de interfaz'), findsOneWidget);
     for (final name in ['classic', 'retro']) {
       expect(find.byKey(ValueKey('ui-style-$name')), findsOneWidget);
@@ -167,6 +169,20 @@ void main() {
       Theme.of(tester.element(sage)).textTheme.titleLarge?.fontFamily,
       'PressStart2P',
     );
+
+    await tester.ensureVisible(find.byKey(const Key('navigation-settings')));
+    expect(find.text('Personalizar la barra inferior'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Idioma'),
+      180,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('settings-scroll')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('Idioma'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
