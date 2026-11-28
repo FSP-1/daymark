@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:pixelarticons/pixelarticons.dart';
 
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/navigation/feature_registry.dart';
 import '../../../core/theme/app_styles.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/ui_style.dart';
 import '../../../core/theme/theme_presets.dart';
 import 'theme_view_model.dart';
 import 'navigation_settings_page.dart';
@@ -79,34 +82,45 @@ class SettingsPage extends StatelessWidget {
             ),
           const SizedBox(height: 24),
           Text(
-            strings.settings('styleTitle'),
+            strings.settings('uiStyleTitle'),
             style: Theme.of(context).textTheme.titleLarge,
           ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<AppStyle>(
-            key: const Key('style-selector'),
-            initialValue: theme.style,
-            decoration: InputDecoration(
-              labelText: strings.settings('styleTitle'),
-            ),
-            items: AppStyle.values
-                .map(
-                  (style) => DropdownMenuItem(
-                    value: style,
-                    child: Text(styleNames[style]!),
-                  ),
-                )
-                .toList(),
-            onChanged: (style) {
-              if (style != null) theme.setStyle(style);
-            },
-          ),
           const SizedBox(height: 8),
-          Text(
-            styleDescriptions[theme.style]!,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
+          Text(strings.settings('uiStyleDescription')),
+          const SizedBox(height: 12),
+          _UiStyleSelector(theme: theme),
           const SizedBox(height: 24),
+          if (theme.uiStyle == UiStyle.classic) ...[
+            Text(
+              strings.settings('styleTitle'),
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<AppStyle>(
+              key: const Key('style-selector'),
+              initialValue: theme.style,
+              decoration: InputDecoration(
+                labelText: strings.settings('styleTitle'),
+              ),
+              items: AppStyle.values
+                  .map(
+                    (style) => DropdownMenuItem(
+                      value: style,
+                      child: Text(styleNames[style]!),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (style) {
+                if (style != null) theme.setStyle(style);
+              },
+            ),
+            const SizedBox(height: 8),
+            Text(
+              styleDescriptions[theme.style]!,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 24),
+          ],
           Text(
             strings.settings('paletteTitle'),
             style: Theme.of(context).textTheme.titleLarge,
@@ -216,4 +230,91 @@ class _Swatch extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       CircleAvatar(radius: 9, backgroundColor: color);
+}
+
+class _UiStyleSelector extends StatelessWidget {
+  const _UiStyleSelector({required this.theme});
+
+  final ThemeViewModel theme;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    const icons = {
+      UiStyle.classic: Icons.home_outlined,
+      UiStyle.retro: Pixel.gamepad,
+    };
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 12.0;
+        final width = constraints.maxWidth;
+        final columns = width >= 300 ? 2 : 1;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final style in UiStyle.values)
+              SizedBox(
+                width: (width - gap * (columns - 1)) / columns,
+                child: Theme(
+                  data: buildAppTheme(
+                    style: theme.style,
+                    palette: theme.palette,
+                    uiStyle: style,
+                  ),
+                  child: Builder(
+                    builder: (context) {
+                      final preview = Theme.of(context);
+                      final selected = theme.uiStyle == style;
+                      return Semantics(
+                        selected: selected,
+                        button: true,
+                        child: Card(
+                          margin: EdgeInsets.zero,
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            key: ValueKey('ui-style-${style.name}'),
+                            onTap: () => theme.setUiStyle(style),
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        icons[style],
+                                        color: preview.colorScheme.primary,
+                                      ),
+                                      const Spacer(),
+                                      if (selected)
+                                        const Icon(Icons.check_circle_outline),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    strings.settings('uiStyle_${style.name}'),
+                                    style: preview.textTheme.titleLarge,
+                                  ),
+                                  Text(
+                                    strings.settings(
+                                      'uiStyle_${style.name}_description',
+                                    ),
+                                    style: preview.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }

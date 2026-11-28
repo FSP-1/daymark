@@ -1,3 +1,5 @@
+import '../../../core/theme/retro_widgets.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/localization/app_localizations.dart';
@@ -163,6 +165,7 @@ class _FocusHistoryPageState extends State<FocusHistoryPage> {
                       ),
                       onPressed: () async {
                         final range = await showDateRangePicker(
+                          builder: buildDateRangePickerTheme,
                           context: context,
                           firstDate: DateTime(1900),
                           lastDate: today,

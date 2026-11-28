@@ -1,3 +1,5 @@
+import '../../../core/theme/retro_widgets.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -201,12 +203,14 @@ class _DailyContent extends StatelessWidget {
             const SizedBox(height: 28),
             Row(
               children: [
-                Text(
-                  strings.daily('activitiesHeading'),
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                Expanded(
+                  child: Text(
+                    strings.daily('activitiesHeading'),
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Text(
                   strings
                       .daily('activityCount')
@@ -304,36 +308,42 @@ class _DailyProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: colors.secondaryContainer,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.spa_outlined, color: colors.primary, size: 21),
-              const SizedBox(width: 9),
-              Text(
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final retro = isRetroTheme(context);
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.spa_outlined, color: colors.primary, size: 21),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Text(
                 strings.daily('progress'),
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: retro
+                    ? theme.textTheme.titleMedium
+                    : const TextStyle(fontWeight: FontWeight.w700),
               ),
-              const Spacer(),
-              Text(
-                '$completed/$total',
-                style: TextStyle(
-                  color: colors.primary,
-                  fontWeight: FontWeight.w800,
-                ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '$completed/$total',
+              style: TextStyle(
+                color: colors.primary,
+                fontFamily: retro ? retroFontFamily : null,
+                fontWeight: FontWeight.w800,
               ),
-            ],
-          ),
-          const SizedBox(height: 14),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        if (retro)
+          RetroProgressMeter(
+            key: const Key('daily-retro-progress'),
+            value: progress,
+          )
+        else
           ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: LinearProgressIndicator(
@@ -343,15 +353,24 @@ class _DailyProgress extends StatelessWidget {
               color: colors.primary,
             ),
           ),
-          const SizedBox(height: 9),
-          Text(
-            completed == total && total > 0
-                ? strings.daily('progressComplete')
-                : strings.daily('progressKeepGoing'),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
+        const SizedBox(height: 9),
+        Text(
+          completed == total && total > 0
+              ? strings.daily('progressComplete')
+              : strings.daily('progressKeepGoing'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+    if (retro) return RetroPanel(child: content);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: colors.secondaryContainer,
+        borderRadius: BorderRadius.circular(20),
       ),
+      child: content,
     );
   }
 }

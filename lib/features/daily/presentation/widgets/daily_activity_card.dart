@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/theme/retro_widgets.dart';
 import '../../domain/daily_activity.dart';
 import '../daily_activity_icons.dart';
 
@@ -34,6 +35,76 @@ class DailyActivityCard extends StatelessWidget {
             ),
           )
         : strings.daily('anytime');
+
+    final theme = Theme.of(context);
+    final retro = isRetroTheme(context);
+    final actions = <Widget>[
+      IconButton(
+        tooltip: strings.daily('edit'),
+        icon: const Icon(Icons.edit_outlined, size: 20),
+        visualDensity: VisualDensity.compact,
+        style: IconButton.styleFrom(
+          backgroundColor: colors.surfaceContainerHighest.withValues(
+            alpha: 0.45,
+          ),
+        ),
+        onPressed: onEdit,
+      ),
+      IconButton(
+        tooltip: strings.daily('delete'),
+        icon: const Icon(Icons.delete_outline, size: 20),
+        visualDensity: VisualDensity.compact,
+        onPressed: onDelete,
+      ),
+      Checkbox(
+        value: completed,
+        onChanged: (_) => onCompleted(),
+        shape: retro ? const RoundedRectangleBorder() : const CircleBorder(),
+        visualDensity: VisualDensity.compact,
+      ),
+    ];
+    if (retro) {
+      return RetroPanel(
+        key: const Key('retro-daily-activity'),
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  DailyActivityIcons.iconFor(activity.iconKey),
+                  color: colors.primary,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    activity.name,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      decoration: completed ? TextDecoration.lineThrough : null,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                Text(time, style: theme.textTheme.bodySmall),
+                if (activity.schedule.hasSpecificTime)
+                  DailyReminderIndicator(
+                    enabled: activity.notificationsEnabled,
+                  ),
+              ],
+            ),
+            const Divider(height: 16),
+            Wrap(alignment: WrapAlignment.end, children: actions),
+          ],
+        ),
+      );
+    }
 
     return Material(
       color: colors.surface,
@@ -119,29 +190,7 @@ class DailyActivityCard extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
-                tooltip: strings.daily('edit'),
-                icon: const Icon(Icons.edit_outlined, size: 20),
-                visualDensity: VisualDensity.compact,
-                style: IconButton.styleFrom(
-                  backgroundColor: colors.surfaceContainerHighest.withValues(
-                    alpha: 0.45,
-                  ),
-                ),
-                onPressed: onEdit,
-              ),
-              IconButton(
-                tooltip: strings.daily('delete'),
-                icon: const Icon(Icons.delete_outline, size: 20),
-                visualDensity: VisualDensity.compact,
-                onPressed: onDelete,
-              ),
-              Checkbox(
-                value: completed,
-                onChanged: (_) => onCompleted(),
-                shape: const CircleBorder(),
-                visualDensity: VisualDensity.compact,
-              ),
+              ...actions,
             ],
           ),
         ),

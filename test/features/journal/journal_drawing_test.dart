@@ -1,6 +1,11 @@
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:daymark/core/drawing/drawing_canvas.dart';
+import 'package:daymark/core/drawing/drawing_stroke.dart';
+import 'package:daymark/core/theme/app_styles.dart';
+import 'package:daymark/core/theme/app_theme.dart';
+import 'package:daymark/core/theme/theme_presets.dart';
+import 'package:daymark/core/theme/ui_style.dart';
 import 'package:daymark/features/journal/data/journal_repository.dart';
 import 'package:daymark/features/journal/presentation/journal_page.dart';
 import 'package:daymark/features/journal/presentation/journal_view_model.dart';
@@ -21,7 +26,14 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: model,
-        child: const MaterialApp(home: JournalPage()),
+        child: MaterialApp(
+          theme: buildAppTheme(
+            style: AppStyle.soft,
+            palette: AppPalette.sky,
+            uiStyle: UiStyle.retro,
+          ),
+          home: const JournalPage(),
+        ),
       ),
     );
     await tester.tap(find.widgetWithText(FloatingActionButton, 'New entry'));
@@ -55,6 +67,10 @@ void main() {
     final preview = find.byType(DrawingPreview);
     final saved = tester.widget<DrawingPreview>(preview).strokes;
     expect(saved, hasLength(2));
+    expect(
+      decodeDrawing(encodeDrawing(saved)).every((stroke) => stroke.pixelated),
+      isTrue,
+    );
     expect(saved.every((stroke) => stroke.points.length > 1), isTrue);
     final edit = find.text('Edit drawing');
     await tester.ensureVisible(edit);

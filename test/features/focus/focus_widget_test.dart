@@ -1,3 +1,5 @@
+import 'package:daymark/core/theme/ui_style.dart';
+import 'package:daymark/features/settings/data/theme_preferences_repository.dart';
 import 'package:daymark/app/app.dart';
 import 'package:daymark/features/daily/presentation/daily_activity_icons.dart';
 import 'package:daymark/features/focus/data/focus_repository.dart';
@@ -12,6 +14,9 @@ void main() {
   testWidgets('Home reopens the same running Focus session', (tester) async {
     final database = AppDatabase.test();
     await tester.runAsync(
+      () => ThemePreferencesRepository(database).saveUiStyle(UiStyle.retro),
+    );
+    await tester.runAsync(
       () => database
           .into(database.dailyActivities)
           .insert(
@@ -25,6 +30,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('retro-home-menu')), findsOneWidget);
     final card = find.byKey(const Key('focus-fast-travel'));
     await tester.scrollUntilVisible(
       card,
@@ -35,6 +41,8 @@ void main() {
     await tester.tap(card);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('focus-page')), findsOneWidget);
+    expect(find.byKey(const Key('focus-retro-display')), findsOneWidget);
+    expect(find.text('25:00'), findsOneWidget);
     final manage = find.byKey(const Key('focus-manage-activities'));
     await tester.ensureVisible(manage);
     await tester.pumpAndSettle();

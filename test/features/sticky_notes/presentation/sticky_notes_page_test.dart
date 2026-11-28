@@ -1,3 +1,7 @@
+import 'package:daymark/core/theme/app_styles.dart';
+import 'package:daymark/core/theme/app_theme.dart';
+import 'package:daymark/core/theme/theme_presets.dart';
+import 'package:daymark/core/theme/ui_style.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -47,8 +51,15 @@ class _FakeRepository implements StickyNotesRepository {
   }
 }
 
-Widget _buildPage(_FakeRepository repository) {
+Widget _buildPage(_FakeRepository repository, {bool retro = false}) {
   return MaterialApp(
+    theme: retro
+        ? buildAppTheme(
+            style: AppStyle.soft,
+            palette: AppPalette.sage,
+            uiStyle: UiStyle.retro,
+          )
+        : null,
     home: ChangeNotifierProvider(
       create: (_) => StickyNotesViewModel(repository)..load(),
       child: const StickyNotesPage(),
@@ -74,9 +85,10 @@ void main() {
     tester,
   ) async {
     final repository = _FakeRepository();
-    await tester.pumpWidget(_buildPage(repository));
+    await tester.pumpWidget(_buildPage(repository, retro: true));
     await tester.pumpAndSettle();
     await _openEditor(tester);
+    expect(find.byKey(const Key('retro-note-editor')), findsOneWidget);
     await tester.tap(find.widgetWithText(ChoiceChip, 'Checklist'));
     await tester.pumpAndSettle();
     await tester.enterText(

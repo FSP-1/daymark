@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/drawing/drawing_attachment.dart';
 import '../../../core/drawing/drawing_stroke.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/theme/retro_widgets.dart';
 import '../domain/sticky_note.dart';
 
 class NoteEditor extends StatelessWidget {
@@ -32,6 +33,74 @@ class NoteEditor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
+    final retro = isRetroTheme(context);
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          key: const Key('note-format'),
+          spacing: 8,
+          runSpacing: retro ? 4 : 0,
+          children: [
+            for (final option in NoteFormat.values)
+              ChoiceChip(
+                label: Text(strings.notes('format_${option.name}')),
+                selected: format == option,
+                onSelected: onFormatChanged == null
+                    ? null
+                    : (_) => onFormatChanged!(option),
+              ),
+          ],
+        ),
+        if (retro) const SizedBox(height: 12),
+        TextField(
+          key: const Key('note-title'),
+          controller: titleController,
+          decoration: InputDecoration(labelText: strings.notes('titleLabel')),
+        ),
+        if (retro) const SizedBox(height: 8),
+        TextField(
+          key: const Key('note-subtitle'),
+          controller: subtitleController,
+          decoration: InputDecoration(
+            labelText: strings.notes('subtitleLabel'),
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (format == NoteFormat.text)
+          TextField(
+            key: const Key('note-content'),
+            controller: controller,
+            maxLines: 3,
+            decoration: InputDecoration(
+              labelText: strings.notes('noteLabel'),
+              hintText: strings.notes('noteHint'),
+              border: InputBorder.none,
+            ),
+          )
+        else
+          _NoteListEditor(controller: controller, format: format),
+        DrawingAttachment(
+          key: const Key('note-drawing'),
+          strokes: initialStrokes,
+          previewHeight: 120,
+          onChanged: onDrawingChanged,
+        ),
+        if (retro) const Divider(height: 24),
+        Align(
+          alignment: Alignment.centerRight,
+          child: FilledButton.icon(
+            key: const Key('add-note'),
+            onPressed: onSubmit,
+            icon: Icon(editing ? Icons.check : Icons.add),
+            label: Text(strings.notes(editing ? 'saveChanges' : 'addNote')),
+          ),
+        ),
+      ],
+    );
+    if (retro) {
+      return RetroPanel(key: const Key('retro-note-editor'), child: content);
+    }
     return Card(
       color: const Color(0xfffff4a8),
       elevation: 4,
@@ -43,71 +112,7 @@ class NoteEditor extends StatelessWidget {
           bottomLeft: Radius.circular(18),
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              key: const Key('note-format'),
-              spacing: 8,
-              children: [
-                for (final option in NoteFormat.values)
-                  ChoiceChip(
-                    label: Text(strings.notes('format_${option.name}')),
-                    selected: format == option,
-                    onSelected: onFormatChanged == null
-                        ? null
-                        : (_) => onFormatChanged!(option),
-                  ),
-              ],
-            ),
-            TextField(
-              key: const Key('note-title'),
-              controller: titleController,
-              decoration: InputDecoration(
-                labelText: strings.notes('titleLabel'),
-              ),
-            ),
-            TextField(
-              key: const Key('note-subtitle'),
-              controller: subtitleController,
-              decoration: InputDecoration(
-                labelText: strings.notes('subtitleLabel'),
-              ),
-            ),
-            const SizedBox(height: 8),
-            if (format == NoteFormat.text)
-              TextField(
-                key: const Key('note-content'),
-                controller: controller,
-                maxLines: 3,
-                decoration: InputDecoration(
-                  labelText: strings.notes('noteLabel'),
-                  hintText: strings.notes('noteHint'),
-                  border: InputBorder.none,
-                ),
-              )
-            else
-              _NoteListEditor(controller: controller, format: format),
-            DrawingAttachment(
-              key: const Key('note-drawing'),
-              strokes: initialStrokes,
-              previewHeight: 120,
-              onChanged: onDrawingChanged,
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton.icon(
-                key: const Key('add-note'),
-                onPressed: onSubmit,
-                icon: Icon(editing ? Icons.check : Icons.add),
-                label: Text(strings.notes(editing ? 'saveChanges' : 'addNote')),
-              ),
-            ),
-          ],
-        ),
-      ),
+      child: Padding(padding: const EdgeInsets.all(16), child: content),
     );
   }
 }

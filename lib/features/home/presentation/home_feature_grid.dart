@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pixelarticons/pixelarticons.dart';
+
+import '../../../core/theme/retro_widgets.dart';
 
 class HomeFeature {
   const HomeFeature({
@@ -6,6 +9,7 @@ class HomeFeature {
     required this.title,
     required this.description,
     required this.icon,
+    this.retroIcon,
     required this.backgroundColor,
     required this.foregroundColor,
     required this.onTap,
@@ -15,6 +19,7 @@ class HomeFeature {
   final String title;
   final String description;
   final IconData icon;
+  final IconData? retroIcon;
   final Color backgroundColor;
   final Color foregroundColor;
   final VoidCallback onTap;
@@ -27,6 +32,50 @@ class HomeFeatureGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    if (isRetroTheme(context)) {
+      return Column(
+        key: const Key('retro-home-menu'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          for (final feature in features)
+            RetroPanel(
+              key: feature.key,
+              onTap: feature.onTap,
+              child: Row(
+                children: [
+                  Icon(
+                    feature.retroIcon ?? feature.icon,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          feature.title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          feature.description,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(Pixel.arrowright, color: theme.colorScheme.primary),
+                ],
+              ),
+            ),
+        ],
+      );
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         const spacing = 14.0;

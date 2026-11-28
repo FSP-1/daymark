@@ -114,6 +114,7 @@ class _DaymarkAppState extends State<DaymarkApp> {
         theme: buildAppTheme(
           style: _themeViewModel.style,
           palette: _themeViewModel.palette,
+          uiStyle: _themeViewModel.uiStyle,
         ),
         home: _themeViewModel.isLoading || _navigation.loading
             ? const Scaffold(body: AppLoadingScreen())

@@ -21,6 +21,7 @@ class DrawingStroke {
     this.color = 0xff4527a0,
     this.width = 3,
     this.normalized = false,
+    this.pixelated = false,
   });
 
   final List<DrawingPoint> points;
@@ -28,6 +29,7 @@ class DrawingStroke {
   final int color;
   final double width;
   final bool normalized;
+  final bool pixelated;
 
   Map<String, dynamic> toJson() => {
     'points': points.map((point) => point.toJson()).toList(),
@@ -35,6 +37,7 @@ class DrawingStroke {
     'color': color,
     'width': width,
     'normalized': normalized,
+    if (pixelated) 'pixelated': true,
   };
 
   factory DrawingStroke.fromJson(Map<String, dynamic> json) => DrawingStroke(
@@ -45,6 +48,7 @@ class DrawingStroke {
     color: json['color'] as int? ?? 0xff4527a0,
     width: (json['width'] as num?)?.toDouble() ?? 3,
     normalized: json['normalized'] as bool? ?? false,
+    pixelated: json['pixelated'] as bool? ?? false,
   );
 }
 

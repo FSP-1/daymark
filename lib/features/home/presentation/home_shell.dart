@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:pixelarticons/pixelarticons.dart';
+
+import '../../../core/theme/retro_widgets.dart';
 
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/navigation/feature_id.dart';
@@ -175,12 +178,28 @@ class _HomeShellState extends State<HomeShell> {
                   model.select(destinations[index]),
               destinations: [
                 for (final id in destinations)
-                  _registry[id].destination(strings),
+                  if (isRetroTheme(context))
+                    NavigationDestination(
+                      icon: Icon(_retroIcon(id)),
+                      label: _registry[id].label(strings),
+                    )
+                  else
+                    _registry[id].destination(strings),
               ],
             ),
     );
   }
 }
+
+IconData _retroIcon(FeatureId id) => switch (id) {
+  FeatureId.home => Pixel.home,
+  FeatureId.notes => Pixel.notes,
+  FeatureId.daily => Pixel.flag,
+  FeatureId.journal => Pixel.notebook,
+  FeatureId.calendar => Pixel.calendar,
+  FeatureId.goals => Pixel.target,
+  FeatureId.focus => Pixel.clock,
+};
 
 class _HomeOverview extends StatelessWidget {
   const _HomeOverview({required this.registry, required this.onOpen});
@@ -252,6 +271,7 @@ class _HomeOverview extends StatelessWidget {
                 for (final (index, feature) in registry.homeFeatures.indexed)
                   HomeFeature(
                     key: Key('${feature.id.name}-fast-travel'),
+                    retroIcon: _retroIcon(feature.id),
                     title: feature.id == FeatureId.notes
                         ? strings.home('stickyNotes')
                         : feature.label(strings),

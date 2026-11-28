@@ -1,3 +1,5 @@
+import '../../../core/theme/retro_widgets.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -105,6 +107,7 @@ class _StickyNotesPageState extends State<StickyNotesPage> {
                 icon: const Icon(Icons.date_range),
                 onPressed: () async {
                   final range = await showDateRangePicker(
+                    builder: buildDateRangePickerTheme,
                     context: context,
                     firstDate: DateTime(2000),
                     lastDate: DateTime.now(),

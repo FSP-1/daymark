@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 import '../calendar_view_model.dart';
+import '../../../../core/theme/retro_widgets.dart';
 
 Color calendarNoteColor(BuildContext context) =>
     Theme.of(context).colorScheme.tertiary;
@@ -29,6 +30,7 @@ class CalendarMonthGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final dates = MaterialLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
+    final retro = isRetroTheme(context);
     final compact = onDaySelected == null;
     final first = dates.firstDayOfWeekIndex;
     final days = CalendarViewModel.monthDays(month, first);
@@ -40,7 +42,15 @@ class CalendarMonthGrid extends StatelessWidget {
               for (var index = 0; index < 7; index++)
                 Expanded(
                   child: Center(
-                    child: Text(dates.narrowWeekdays[(first + index) % 7]),
+                    child: Text(
+                      dates.narrowWeekdays[(first + index) % 7],
+                      style: retro
+                          ? const TextStyle(
+                              fontFamily: retroFontFamily,
+                              fontSize: 9,
+                            )
+                          : null,
+                    ),
                   ),
                 ),
             ],
@@ -103,9 +113,11 @@ class CalendarMonthGrid extends StatelessWidget {
                     ? colors.primaryContainer
                     : colors.surfaceContainerHighest,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(retro ? 0 : 11),
                   side: today
                       ? BorderSide(color: colors.primary, width: 2)
+                      : retro
+                      ? BorderSide(color: colors.outlineVariant)
                       : BorderSide.none,
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -120,6 +132,8 @@ class CalendarMonthGrid extends StatelessWidget {
                           dates.formatDecimal(day.day),
                           maxLines: 1,
                           style: TextStyle(
+                            fontFamily: retro ? retroFontFamily : null,
+                            fontSize: retro ? 10 : null,
                             color: selected
                                 ? colors.onPrimaryContainer
                                 : colors.onSurface,
@@ -176,6 +190,7 @@ class CalendarYearGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final dates = MaterialLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
+    final retro = isRetroTheme(context);
     return LayoutBuilder(
       builder: (context, constraints) => GridView.builder(
         padding: EdgeInsets.zero,
@@ -201,7 +216,10 @@ class CalendarYearGrid extends StatelessWidget {
             color: current
                 ? colors.primaryContainer
                 : colors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(retro ? 0 : 12),
+              side: retro ? BorderSide(color: colors.primary) : BorderSide.none,
+            ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               key: ValueKey('calendar-month-${month.month}'),

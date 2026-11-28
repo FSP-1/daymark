@@ -32,6 +32,9 @@ void main() {
       await old.customStatement(
         'ALTER TABLE app_preferences DROP COLUMN navigation',
       );
+      await old.customStatement(
+        'ALTER TABLE app_preferences DROP COLUMN ui_style',
+      );
       await old.customStatement('DROP TABLE goal_milestones');
       await old.customStatement('DROP TABLE goals');
       await old.customStatement('DROP TABLE daily_goal_credits');

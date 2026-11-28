@@ -25,6 +25,7 @@ class Notes extends Table {
 }
 
 class AppPreferences extends Table {
+  TextColumn get uiStyle => text().withDefault(const Constant('classic'))();
   IntColumn get id => integer().autoIncrement()();
 
   TextColumn get style => text().withDefault(const Constant('soft'))();
@@ -156,12 +157,15 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) => migrator.createAll(),
     onUpgrade: (migrator, from, to) async {
+      if (from >= 4 && from < 14) {
+        await migrator.addColumn(appPreferences, appPreferences.uiStyle);
+      }
       if (from < 13) {
         await migrator.addColumn(notes, notes.listData);
       }

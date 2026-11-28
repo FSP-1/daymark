@@ -383,6 +383,12 @@ class AppLocalizations {
     'settings': {
       'title': 'Ajustes',
       'languageDescription': 'Elige el idioma que prefieras para Daymark.',
+      'uiStyleTitle': 'Estilo de interfaz',
+      'uiStyleDescription': 'Elige un estilo de letra e interfaz. Todos combinan con cualquier paleta.',
+      'uiStyle_classic': 'Clásico',
+      'uiStyle_classic_description': 'El aspecto original de Daymark',
+      'uiStyle_retro': 'Retro',
+      'uiStyle_retro_description': 'Letras pixeladas y paneles arcade',
       'styleTitle': 'Estilo visual',
       'styleDescription':
           'Suave, expresivo o limpio según el estilo seleccionado.',

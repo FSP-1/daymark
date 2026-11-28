@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:pixelarticons/pixelarticons.dart';
+
+import '../../../core/theme/retro_widgets.dart';
 
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_styles.dart';
@@ -22,6 +25,7 @@ class FocusPage extends StatelessWidget {
     final daily = context.watch<DailyViewModel?>();
     final strings = AppLocalizations.of(context);
     final active = model.active;
+    final retro = isRetroTheme(context);
     final day = focusDay(model.now);
     final statistics = FocusStatistics(model.history, day, focusNextDay(day));
     final style = context.watch<ThemeViewModel?>()?.style ?? AppStyle.soft;
@@ -113,8 +117,13 @@ class FocusPage extends StatelessWidget {
               ),
               const SizedBox(height: 22),
               Center(
-                child: SizedBox.square(
-                  dimension: (constraints.maxWidth - 64).clamp(0.0, 252.0),
+                child: SizedBox(
+                  width: retro
+                      ? constraints.maxWidth.clamp(0.0, 480.0)
+                      : (constraints.maxWidth - 64).clamp(0.0, 252.0),
+                  height: retro
+                      ? null
+                      : (constraints.maxWidth - 64).clamp(0.0, 252.0),
                   child: FocusTimerRing(
                     remaining: model.remaining,
                     planned: model.planned,
@@ -213,6 +222,8 @@ class FocusPage extends StatelessWidget {
                       icon: Icon(
                         active?.running == true
                             ? Icons.pause
+                            : retro
+                            ? Pixel.play
                             : Icons.play_arrow,
                       ),
                       label: Text(
@@ -300,6 +311,43 @@ class FocusTimerRing extends StatelessWidget {
     final value = planned == Duration.zero
         ? 0.0
         : (remaining.inMilliseconds / planned.inMilliseconds).clamp(0.0, 1.0);
+    if (isRetroTheme(context)) {
+      return RetroPanel(
+        key: const Key('focus-retro-display'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label.toUpperCase(),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontFamily: retroFontFamily, fontSize: 10),
+            ),
+            const SizedBox(height: 18),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                FocusClock.timeText(remaining),
+                key: const Key('focus-countdown'),
+                style: TextStyle(
+                  fontFamily: retroFontFamily,
+                  fontSize: 40,
+                  color: colors.primary,
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            RetroProgressMeter(value: value),
+            const SizedBox(height: 16),
+            Text(
+              status,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      );
+    }
     final smooth = style != AppStyle.minimal;
     return Stack(
       alignment: Alignment.center,

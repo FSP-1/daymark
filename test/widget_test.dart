@@ -3,6 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import 'package:daymark/app/app.dart';
+import 'package:daymark/core/theme/app_styles.dart';
+import 'package:daymark/core/theme/app_theme.dart';
+import 'package:daymark/core/theme/theme_presets.dart';
+import 'package:daymark/core/theme/ui_style.dart';
 import 'package:daymark/features/calendar/presentation/calendar_page.dart';
 import 'package:daymark/features/journal/data/journal_repository.dart';
 import 'package:daymark/features/journal/presentation/journal_view_model.dart';
@@ -144,26 +148,25 @@ void main() {
     await tester.tap(settings);
     await tester.pumpAndSettle();
 
-    expect(find.text('Estilo visual'), findsAtLeastNWidgets(1));
-    expect(find.text('Paleta de color'), findsOneWidget);
-    expect(find.text('Suave'), findsAtLeastNWidgets(1));
-    await tester.tap(find.byKey(const Key('style-selector')));
+    expect(find.text('Estilo de interfaz'), findsOneWidget);
+    for (final name in ['classic', 'retro']) {
+      expect(find.byKey(ValueKey('ui-style-$name')), findsOneWidget);
+    }
+    final retro = find.byKey(const ValueKey('ui-style-retro'));
+    await tester.ensureVisible(retro);
+    await tester.tap(retro);
     await tester.pumpAndSettle();
-    expect(find.text('Suave'), findsAtLeastNWidgets(1));
-    expect(find.text('Juguetón'), findsOneWidget);
-    expect(find.text('Minimalista'), findsOneWidget);
-    await tester.tap(find.text('Juguetón'));
+    final selector = find.byKey(const Key('style-selector'));
+    expect(selector, findsNothing);
+    final sage = find.byKey(const Key('palette-sage'));
+    await tester.ensureVisible(sage);
+    expect(find.text('Paleta de color'), findsOneWidget);
+    await tester.tap(sage);
     await tester.pumpAndSettle();
     expect(
-      find.text('Titulares expresivos, formas creativas y un toque alegre.'),
-      findsOneWidget,
+      Theme.of(tester.element(sage)).textTheme.titleLarge?.fontFamily,
+      'PressStart2P',
     );
-    await tester.drag(
-      find.byKey(const Key('settings-scroll')),
-      const Offset(0, -500),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('palette-sage')), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
@@ -193,7 +196,14 @@ void main() {
           ChangeNotifierProvider.value(value: notes),
           ChangeNotifierProvider.value(value: journal),
         ],
-        child: const MaterialApp(home: CalendarPage()),
+        child: MaterialApp(
+          theme: buildAppTheme(
+            style: AppStyle.soft,
+            palette: AppPalette.sky,
+            uiStyle: UiStyle.retro,
+          ),
+          home: const CalendarPage(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
